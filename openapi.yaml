@@ -393,6 +393,15 @@ paths:
                     message: This location has reached its monthly story limit. Please upgrade this location's plan to generate more stories.
         "404":
           $ref: "#/components/responses/TicketNotFound"
+        "409":
+          description: Stories are already being generated for this ticket. Nothing new was started, and no usage was counted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CodedError"
+              example:
+                error: GENERATION_IN_PROGRESS
+                message: Stories are already being generated for this ticket.
         "429":
           $ref: "#/components/responses/TooManyRequests"
 

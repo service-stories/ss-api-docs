@@ -1,0 +1,100 @@
+---
+title: "Connect your AI tool"
+description: "Use Service Stories from Claude: read your companies, tickets and stories, and start story generation, with the Service Stories MCP server."
+keywords: ["mcp", "claude", "claude code", "ai", "agent", "model context protocol"]
+---
+
+Service Stories has two MCP servers. MCP is the standard that lets AI tools such as Claude use other products.
+
+| Server | Use it to | URL | API key |
+|---|---|---|---|
+| **Service Stories** | Work with your companies, tickets and stories | `https://api.servicestories.com/api/mcp` | Required |
+| **Service Stories docs** | Search these docs while you build an integration | `https://docs.servicestories.com/mcp` | Not needed |
+
+## Before you start
+
+You need an API key to connect to the Service Stories server. See [Authentication](/authentication) to get one. The AI tool can access the same companies as the key.
+
+<Warning>
+  Anyone who can use the connection can read everything the key can access, and can start story generation if the key allows it. Your AI tool's provider also receives the ticket and story data it reads.
+</Warning>
+
+## Connect
+
+<Tabs>
+  <Tab title="Claude">
+    These steps work in Claude on the web and in Claude Desktop.
+
+    <Steps>
+      <Step title="Add a custom connector">
+        In Claude, go to **Settings** > **Connectors** and click **Add custom connector**. On Team and Enterprise plans, an owner does this.
+      </Step>
+      <Step title="Enter the server">
+        Name it `Service Stories` and enter this URL:
+
+        ```text
+        https://api.servicestories.com/api/mcp
+        ```
+      </Step>
+      <Step title="Add your API key">
+        Choose **API key** as the sign-in method and send it as a **Custom header** named `x-developer-api-key`. Paste your API key as the value.
+      </Step>
+      <Step title="Try it">
+        In a new chat, turn on the connector and ask: "Which companies can you see in Service Stories?"
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Claude Code">
+    Save your API key in an environment variable, then add the server:
+
+    ```bash
+    export SS_API_KEY="ss_api_your_key"
+
+    claude mcp add --transport http service-stories https://api.servicestories.com/api/mcp \
+      --header "x-developer-api-key: $SS_API_KEY"
+    ```
+
+    Run `claude mcp list` to check that it's connected.
+
+    To search these docs from Claude Code too, add the docs server:
+
+    ```bash
+    claude mcp add --transport http service-stories-docs https://docs.servicestories.com/mcp
+    ```
+  </Tab>
+</Tabs>
+
+ChatGPT can't connect to the Service Stories server yet, because it doesn't support API keys.
+
+## What your AI tool can do
+
+| Tool | What it does |
+|---|---|
+| `get_me` | Shows the company that owns the key and, for an agency, its customer companies |
+| `list_companies` | Lists the companies the key can access |
+| `get_company` | Gets one company and its locations |
+| `list_service_tickets` | Finds a company's completed tickets |
+| `get_service_ticket` | Gets one ticket and a summary of its stories |
+| `list_service_stories` | Finds a company's stories |
+| `get_service_story` | Gets one story with its full content |
+| `generate_stories` | Starts writing a ticket's missing stories |
+
+Only `generate_stories` makes changes. It uses your plan's allowance, and the person who created the key needs the **Editor** role or higher.
+
+## Example prompts
+
+- "Show me last month's brake jobs at Acme Auto Repair that don't have stories yet."
+- "Which of those would make the best blog post? Generate stories for that one."
+- "Get the blog post for that ticket so I can publish it on our website."
+
+## Limits
+
+Each key can make 120 requests a minute, shared between the API and the MCP server.
+
+## If it doesn't connect
+
+| What you see | What to do |
+|---|---|
+| `401` | Check that you pasted the full key and that the header is named `x-developer-api-key`. |
+| `402` | The company's subscription has expired. |
+| `429` | Too many requests. Wait a minute. After 30 failed attempts with the same key, wait 15 minutes. |
