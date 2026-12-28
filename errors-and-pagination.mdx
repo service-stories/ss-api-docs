@@ -15,6 +15,7 @@ The API uses standard HTTP status codes. Error bodies are JSON with a `message`.
 | `402` | The company's subscription has expired. Returned when you request a company you're connected to (or its tickets or stories) after its subscription ended, and on every request if your own company's subscription ended. See [Subscription errors](#subscription-errors). | `{ "error_code": "SUBSCRIPTION_EXPIRED", "message": "This company's subscription has expired." }` |
 | `403` | You can't generate stories for this ticket. | `{ "message": "You don't have permission to generate stories for this company." }`<br/>`{ "error": "USAGE_LIMIT_REACHED", "message": "..." }` |
 | `404` | The item doesn't exist, or your API key can't access it. | `{ "message": "Service ticket not found" }` |
+| `409` | Stories are already being generated for this ticket. | `{ "error": "GENERATION_IN_PROGRESS", "message": "Stories are already being generated for this ticket." }` |
 | `429` | You went over a rate limit. See [Rate limits](#rate-limits). | `{ "message": "Too many requests. Please wait a minute and try again.", "error_code": "RATE_LIMITED" }` |
 | `500` | Something went wrong on our side. Try again later. | `{ "message": "Internal server error" }` |
 
